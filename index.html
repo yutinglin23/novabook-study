@@ -401,6 +401,24 @@ a:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-
   });
   var tg = document.getElementById('toggleBtn'), pn = document.getElementById('panel');
   tg.addEventListener('click', function () { var open = pn.hidden; pn.hidden = !open; tg.setAttribute('aria-expanded', open ? 'true' : 'false'); tg.textContent = open ? '收合 ▼' : '填寫答案 ▲'; if (open) document.getElementById('aPrice').focus(); });
+  function sendLog(q, tries, cb) {
+    var n = 0;
+    (function attempt() {
+      var ctl = new AbortController(), tm = setTimeout(function () { ctl.abort(); }, 9000);
+      fetch(ASSIGN + '?action=log&' + q, { signal: ctl.signal }).then(function (r) { return r.json(); }).then(function (j) {
+        clearTimeout(tm); if (j && j.ok) cb(true); else throw new Error('bad');
+      }).catch(function () { clearTimeout(tm); n++; if (n < tries) setTimeout(attempt, 800 * n); else cb(false); });
+    })();
+  }
+  function queuePending(q) { try { var a = JSON.parse(localStorage.getItem('nb_pending') || '[]'); a.push(q); localStorage.setItem('nb_pending', JSON.stringify(a)); } catch (e) {} }
+  function flushPending() {
+    if (!ASSIGN) return;
+    var a = []; try { a = JSON.parse(localStorage.getItem('nb_pending') || '[]'); } catch (e) {}
+    if (!a.length) return;
+    var left = [], i = 0;
+    (function next() { if (i >= a.length) { try { localStorage.setItem('nb_pending', JSON.stringify(left)); } catch (e) {} return; } var q = a[i++]; sendLog(q, 2, function (ok) { if (!ok) left.push(q); next(); }); })();
+  }
+  flushPending();
   var btn = document.getElementById('doneBtn'), msg = document.getElementById('doneMsg');
   btn.addEventListener('click', function () {
     var a = document.getElementById('aPrice').value.trim(), b = document.getElementById('aWeight').value.trim(), c = document.getElementById('aWarranty').value.trim();
@@ -415,8 +433,19 @@ a:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-
     var pairs = [[E.price, a], [E.weight, b], [E.warranty, c], [E.secs, secs], [E.ver, ver], [E.pid, S.id || 'TEST'], [E.round, String(S.done + 1)], [E.clicks, String(T.clicks)], [E.dist, String(Math.round(T.dist))], [E.depth, String(Math.min(100, Math.round(T.maxY / Math.max(1, document.documentElement.scrollHeight - window.innerHeight) * 100)))], [E.back, String(T.back)], [E.idle, String(T.idleN)], [E.tgt, tgtString()], [E.dev, devString() + (isPhone() ? '' : '|NOT_PHONE')]].filter(function (kv) { return kv[0]; });
     T.on = false;
     btn.disabled = true;
-    if (S.id) { S.done = Math.min(3, S.done + 1); save(); }
-    window.location.href = FORM + '?usp=pp_url&' + pairs.map(function (kv) { return kv[0] + '=' + encodeURIComponent(kv[1]); }).join('&');
+    var rnd = String(S.done + 1);
+    function go() {
+      if (S.id) { S.done = Math.min(3, S.done + 1); save(); }
+      var keep = ASSIGN && S.id ? pairs.filter(function (kv) { return kv[0] === E.pid || kv[0] === E.round; }) : pairs;
+      window.location.href = FORM + '?usp=pp_url&' + keep.map(function (kv) { return kv[0] + '=' + encodeURIComponent(kv[1]); }).join('&');
+    }
+    if (!(ASSIGN && S.id)) { go(); return; }
+    var q = ['id=' + encodeURIComponent(S.id), 'round=' + rnd, 'ver=' + encodeURIComponent(ver), 'price=' + encodeURIComponent(a), 'weight=' + encodeURIComponent(b), 'warranty=' + encodeURIComponent(c),
+      'secs=' + encodeURIComponent(secs), 'clicks=' + T.clicks, 'dist=' + Math.round(T.dist),
+      'depth=' + Math.min(100, Math.round(T.maxY / Math.max(1, document.documentElement.scrollHeight - window.innerHeight) * 100)),
+      'back=' + T.back, 'idle=' + T.idleN, 'tgt=' + encodeURIComponent(tgtString()), 'dev=' + encodeURIComponent((devString() + (isPhone() ? '' : '|NOT_PHONE')).slice(0, 200))].join('&');
+    msg.style.color = ''; msg.textContent = '正在儲存紀錄，請稍候…';
+    sendLog(q, 3, function (ok) { if (!ok) queuePending(q); go(); });
   });
 
   /* ---- 施測者後台（僅擁有者可見：網址加 ?admin=1） ---- */
