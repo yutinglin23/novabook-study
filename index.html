@@ -280,7 +280,7 @@ a:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-
 <p>找到後請直接填在畫面下方的答案欄，再按「送出答案」前往問卷。本研究共三輪，每輪是不同的頁面、相同的三個任務。沒有標準的瀏覽方式，也不會評分您個人。</p>
 <div class="testbox" id="flowbox"><span id="flowInfo"></span>
 <div id="idRow" style="display:flex;gap:10px;flex-wrap:wrap;align-items:center"><label>受試者編號 <input id="pid" type="text" placeholder="例如 P01-ACB" maxlength="8" style="height:44px;font-size:16px;padding:0 12px;border:1px solid var(--rule);border-radius:10px;width:110px"></label></div>
-<div><button type="button" class="btn btn-start" id="startBtn">開始瀏覽</button> <button type="button" id="resetBtn" style="background:none;border:0;color:var(--ink-soft);text-decoration:underline;cursor:pointer;font-size:13px">重新輸入編號</button></div><div style="font-size:12px;color:var(--ink-soft);opacity:.7">版本 v3 · Figma 版面（2026-12-12）</div>
+<div><button type="button" class="btn btn-start" id="startBtn">開始瀏覽</button> <button type="button" id="resetBtn" style="background:none;border:0;color:var(--ink-soft);text-decoration:underline;cursor:pointer;font-size:13px">重新輸入編號</button></div><div style="font-size:12px;color:var(--ink-soft);opacity:.7">版本 v4 · Figma 版面（2026-12-12）</div>
 <div class="msg" id="flowMsg" style="color:#c0392b;min-height:1.2em"></div></div>
 <div class="testbox" id="testbox" hidden><span>測試模式：直接選擇「介面・任務版本」組合</span>
 <div class="pick"><button type="button" class="btn btn-start" data-v="A" data-pv="A">低介面・任務版本 A</button><button type="button" class="btn btn-start" data-v="A" data-pv="B">低介面・任務版本 B</button><button type="button" class="btn btn-start" data-v="A" data-pv="C">低介面・任務版本 C</button><button type="button" class="btn btn-start" data-v="B" data-pv="A">中介面・任務版本 A</button><button type="button" class="btn btn-start" data-v="B" data-pv="B">中介面・任務版本 B</button><button type="button" class="btn btn-start" data-v="B" data-pv="C">中介面・任務版本 C</button><button type="button" class="btn btn-start" data-v="C" data-pv="A">高介面・任務版本 A</button><button type="button" class="btn btn-start" data-v="C" data-pv="B">高介面・任務版本 B</button><button type="button" class="btn btn-start" data-v="C" data-pv="C">高介面・任務版本 C</button></div></div>
@@ -512,5 +512,25 @@ a:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-
   }
 })();
 
+</script>
+<script>
+/* 卡片陰影不被上層容器裁掉：容器底部空間不足時補內距 */
+(function(){
+  function fix(){
+    document.querySelectorAll('.fx div').forEach(function(c){
+      if(c.dataset.shFix) return;
+      var sh=getComputedStyle(c).boxShadow; if(!sh||sh==='none'||c.offsetHeight<100||c.closest('.fx-vp')) return;
+      var p=c.parentElement; while(p&&!p.classList.contains('fx')){
+        if(getComputedStyle(p).overflowY!=='visible') break; p=p.parentElement; }
+      if(!p||p.classList.contains('fx')) return;
+      var room=p.getBoundingClientRect().bottom-c.getBoundingClientRect().bottom;
+      var cs=getComputedStyle(p), hasBg=cs.backgroundImage!=='none'||cs.backgroundColor!=='rgba(0, 0, 0, 0)';
+      if(!p.classList.contains('site') && p.parentElement && p.parentElement.classList.contains('fx')===false && parseFloat(cs.borderTopLeftRadius)===0 && !hasBg && !p.querySelector(':scope > img') && cs.position!=='absolute'){ c.dataset.shFix='1'; p.style.overflow='visible'; return; }
+      if(room<26){ c.dataset.shFix='1'; p.style.paddingBottom=(parseFloat(getComputedStyle(p).paddingBottom)+26-room)+'px'; }
+    });
+  }
+  window.addEventListener('load',fix); setTimeout(fix,300); window.addEventListener('resize',function(){setTimeout(fix,100)});
+  document.addEventListener('click',function(){setTimeout(fix,50)});
+})();
 </script>
 </body></html>
