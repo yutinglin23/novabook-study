@@ -260,7 +260,7 @@ a:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-
 .tb-q { color: var(--night-soft); font-size: 14px; line-height: 1.4; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
 .tb-q b { color: var(--night-fg); font-weight: 500; }
 .taskbar .tb-toggle { flex: none; height: 36px; padding: 0 16px; font-size: 14px; }
-.tb-panel[hidden] { display: none; }
+.tb-panel[hidden] { display: none !important; }
 .taskbar label.nf { flex: 1 1 100%; flex-direction: row; align-items: center; gap: 8px; font-size: 14px; }
 .taskbar label.nf input { width: 20px; height: 20px; padding: 0; flex: none; accent-color: #fff; }
 .taskbar .msg { color: #ffb4a8; min-height: 1.2em; font-size: 13px; }
@@ -269,6 +269,7 @@ a:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-
 .testbox { padding: 14px 16px; border: 1px dashed var(--rule); border-radius: 12px; display: flex; flex-direction: column; gap: 10px; font-size: 14px; color: var(--ink-soft); }
 @media (max-width: 860px) { .taskbar .row button { width: 100%; } .spec-row { grid-template-columns: 1fr; gap: 4px; } }
 
+[hidden] { display: none !important; }
 </style>
 <section class="intro" id="intro"><div class="intro-card">
 <span class="tag">網頁瀏覽任務</span>
@@ -280,7 +281,7 @@ a:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-
 <p>找到後請直接填在畫面下方的答案欄，再按「送出答案」前往問卷。本研究共三輪，每輪是不同的頁面、相同的三個任務。沒有標準的瀏覽方式，也不會評分您個人。</p>
 <div class="testbox" id="flowbox"><span id="flowInfo"></span>
 <div id="idRow" style="display:flex;gap:10px;flex-wrap:wrap;align-items:center"><label>受試者編號 <input id="pid" type="text" placeholder="例如 P01-ACB" maxlength="8" style="height:44px;font-size:16px;padding:0 12px;border:1px solid var(--rule);border-radius:10px;width:110px"></label></div>
-<div><button type="button" class="btn btn-start" id="startBtn">開始瀏覽</button> <button type="button" id="resetBtn" style="background:none;border:0;color:var(--ink-soft);text-decoration:underline;cursor:pointer;font-size:13px">重新輸入編號</button></div><div style="font-size:12px;color:var(--ink-soft);opacity:.7">版本 v11 · Figma 版面（2026-12-12）</div>
+<div id="preBox" hidden style="margin:6px 0 14px;padding:14px 16px;border:1px solid var(--rule);border-radius:12px;background:#fff;display:flex;flex-direction:column;gap:10px"><div style="font-weight:600">開始前，請先填寫這份表單</div><div style="font-size:14px;color:var(--ink-soft)">填完後回到這個頁面，勾選下方確認，才能開始第 1 輪。</div><a href="https://docs.google.com/forms/d/e/1FAIpQLSe5JxStpdzh2zdMDFHJooVNe_-8wmoO87rSJVvW_MqL9W7_yQ/viewform?usp=header" target="_blank" rel="noopener" style="align-self:flex-start;display:inline-block;padding:10px 16px;border-radius:10px;background:#00738C;color:#fff;text-decoration:none;font-size:15px">前往填寫表單（開新分頁）</a><label style="display:flex;gap:8px;align-items:center;font-size:15px"><input type="checkbox" id="preChk" style="width:20px;height:20px"> 我已完成上面的表單</label></div> <div><button type="button" class="btn btn-start" id="startBtn">開始瀏覽</button> <button type="button" id="resetBtn" style="background:none;border:0;color:var(--ink-soft);text-decoration:underline;cursor:pointer;font-size:13px">重新輸入編號</button></div><div style="font-size:12px;color:var(--ink-soft);opacity:.7">版本 v12 · Figma 版面（2026-12-12）</div>
 <div class="msg" id="flowMsg" style="color:#c0392b;min-height:1.2em"></div></div>
 <div class="testbox" id="testbox" hidden><span>測試模式：直接選擇「介面・任務版本」組合</span>
 <div class="pick"><button type="button" class="btn btn-start" data-v="A" data-pv="A">低介面・任務版本 A</button><button type="button" class="btn btn-start" data-v="A" data-pv="B">低介面・任務版本 B</button><button type="button" class="btn btn-start" data-v="A" data-pv="C">低介面・任務版本 C</button><button type="button" class="btn btn-start" data-v="B" data-pv="A">中介面・任務版本 A</button><button type="button" class="btn btn-start" data-v="B" data-pv="B">中介面・任務版本 B</button><button type="button" class="btn btn-start" data-v="B" data-pv="C">中介面・任務版本 C</button><button type="button" class="btn btn-start" data-v="C" data-pv="A">高介面・任務版本 A</button><button type="button" class="btn btn-start" data-v="C" data-pv="B">高介面・任務版本 B</button><button type="button" class="btn btn-start" data-v="C" data-pv="C">高介面・任務版本 C</button></div></div>
@@ -533,4 +534,11 @@ a:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-
   document.addEventListener('click',function(){setTimeout(fix,50)});
 })();
 </script>
-</body></html>
+<script>(function(){var box=document.getElementById('preBox'),chk=document.getElementById('preChk'),sb=document.getElementById('startBtn'),msg=document.getElementById('flowMsg'),rb=document.getElementById('resetBtn');if(!box||!sb)return;var KEY='nb_pre';
+function st(){try{return JSON.parse(localStorage.getItem('nb_state')||'null')}catch(e){return null}}
+function need(){if(new URLSearchParams(location.search).get('test')==='1')return false;try{if(localStorage.getItem(KEY)==='1')return false}catch(e){}var s=st();if(s&&s.done>0)return false;return true}
+function show(){box.hidden=!need()}
+show();
+sb.addEventListener('click',function(e){if(box.hidden)return;if(!chk.checked){e.stopImmediatePropagation();e.preventDefault();msg.style.color='#c0392b';msg.textContent='請先填寫上方的表單，並勾選「我已完成上面的表單」，再開始。';box.scrollIntoView({block:'center'});return}try{localStorage.setItem(KEY,'1')}catch(x){}},true);
+if(rb)rb.addEventListener('click',function(){try{localStorage.removeItem(KEY)}catch(e){}chk.checked=false;setTimeout(show,0)});
+})();</script></body></html>
